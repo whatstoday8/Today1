@@ -58,6 +58,43 @@
       margin-bottom: 16px;
     }
 
+    /* Persistent Current Balance Bar (visible on Overview & Log) */
+    .balance-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .balance-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0 0 2px 0;
+    }
+
+    .balance-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-amount {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+      white-space: nowrap;
+    }
+
     .app-title {
       font-size: 1.15rem;
       font-weight: 600;
@@ -804,6 +841,15 @@
       <span class="month-badge" id="currentMonthLabel">Dec 2026</span>
     </div>
 
+    <!-- Persistent Current Balance -->
+    <section class="balance-banner" aria-live="polite">
+      <div>
+        <p class="balance-label">Current Balance</p>
+        <p class="balance-sub" id="balanceSubLabel">Income minus logged spend</p>
+      </div>
+      <p class="balance-amount positive" id="currentBalanceValue">£3,150.00</p>
+    </section>
+
     <!-- Segmented Tabs -->
     <div class="tabs" role="tablist">
       <button class="tab-btn active" id="tabOverview" role="tab" aria-selected="true">Overview</button>
@@ -833,10 +879,6 @@
         </div>
       </section>
 
-      <!-- Sinking Funds & Emergency Buffer -->
-      <h2 class="section-title">Sinking Funds &amp; Buffer</h2>
-      <div id="sinkingFundsContainer"></div>
-
       <!-- Monthly Budget Breakdown -->
       <h2 class="section-title">Monthly Budget Breakdown</h2>
 
@@ -850,6 +892,10 @@
         </summary>
         <div class="budget-list" id="essentialsContainer"></div>
       </details>
+
+      <!-- Sinking Funds & Emergency Buffer -->
+      <h2 class="section-title">Sinking Funds &amp; Buffer</h2>
+      <div id="sinkingFundsContainer"></div>
 
       <!-- Footer Action Bar -->
       <div class="footer-actions">
@@ -1151,7 +1197,20 @@
 
     // Renderers
     function renderSummary() {
-      const { essTotal, surplus, rate } = getTotals();
+      const { essTotal, surplus, rate, income } = getTotals();
+      const monthSpent = getCurrentMonthExpenses().reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const currentBalance = income - monthSpent;
+
+      const balEl = document.getElementById("currentBalanceValue");
+      const balSubEl = document.getElementById("balanceSubLabel");
+      if (balEl) {
+        balEl.textContent = fmtGBP(currentBalance, 2);
+        balEl.className = `balance-amount ${currentBalance >= 0 ? "positive" : "negative"}`;
+      }
+      if (balSubEl) {
+        balSubEl.textContent = `${fmtGBP(monthSpent, 2)} spent of ${fmtGBP(income, 0)}`;
+      }
+
       const surplusEl = document.getElementById("surplusValue");
       const rateEl = document.getElementById("savingsRateValue");
 
