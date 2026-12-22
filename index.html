@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- PWA / Add to Home Screen Meta Tags -->
+  <meta name="theme-color" content="#121212" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Budget" />
+  <title>Minimal Budget Tracker</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-elevated: #252525;
+      --border: #2c2c2c;
+      --text-primary: #f5f5f5;
+      --text-secondary: #9e9e9e;
+      --green: #66bb6a;
+      --green-bg: rgba(102, 187, 106, 0.14);
+      --red: #ef5350;
+      --red-bg: rgba(239, 83, 80, 0.14);
+      --accent: #f5f5f5;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      overscroll-behavior-y: none;
+    }
+
+    /* Main mobile-first container */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 96px 16px;
+      min-height: 100vh;
+    }
+
+    /* Header & Segmented Tabs */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .month-badge {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0 0 6px 0;
+    }
+
+    /* Hero Summary Card */
+    .income-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .income-label {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .currency-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      min-height: 44px;
+      transition: border-color 0.15s ease;
+    }
+
+    .currency-input-wrap:focus-within {
+      border-color: var(--text-secondary);
+    }
+
+    .currency-symbol {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-right: 4px;
+      user-select: none;
+    }
+
+    .currency-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      width: 96px;
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .metric-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0 0 0;
+    }
+
+    .metric-sub {
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0 0 0;
+      text-align: right;
+    }
+
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 20px 0 10px 4px;
+    }
+
+    /* Sinking Fund Cards */
+    .fund-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .fund-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .fund-name {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .fund-amounts {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fund-amounts strong {
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .fund-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fund-eta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .fund-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-pill.accent {
+      background: var(--green-bg);
+      border-color: rgba(102, 187, 106, 0.35);
+      color: var(--green);
+    }
+
+    /* Collapsible Budget Breakdown */
+    details.budget-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    details.budget-group summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      min-height: 52px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98rem;
+      user-select: none;
+    }
+
+    details.budget-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 0.75rem;
+    }
+
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .budget-list {
+      border-top: 1px solid var(--border);
+      padding: 6px 16px 12px 16px;
+    }
+
+    .budget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .budget-row:last-child {
+      border-bottom: none;
+    }
+
+    .budget-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .budget-label {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin: 0 0 2px 0;
+    }
+
+    .budget-remaining {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-remaining.over {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .budget-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-pay {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(102, 187, 106, 0.35);
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-pay:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pay.paid {
+      border-color: var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    /* Footer Action Bar */
+    .footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .btn-footer {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .btn-footer.danger {
+      color: var(--red);
+    }
+
+    /* Log Tab */
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .log-total {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      min-height: 48px;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: nowrap;
+    }
+
+    .log-date {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .log-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .log-note {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .log-amount {
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-delete {
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-delete:hover {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .clear-log-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      min-width: 60px;
+      height: 60px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--green);
+      color: #0e1a0f;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 40;
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom Sheet Backdrop & Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 12px 18px 28px 18px;
+      transform: translateY(105%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 60;
+    }
+
+    .sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #444;
+      margin: 0 auto 14px auto;
+    }
+
+    .sheet-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sheet-input-group {
+      margin-bottom: 14px;
+    }
+
+    .sheet-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .sheet-amount-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      min-height: 52px;
+    }
+
+    .sheet-amount-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      width: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .sheet-text-input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--green);
+      color: #0e1a0f;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Inline modal dialog for Add Funds / Edit Target / Confirm */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .dialog h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.05rem;
+    }
+
+    .dialog p {
+      margin: 0 0 14px 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="header">
+      <h1 class="app-title">Budget</h1>
+      <span class="month-badge" id="currentMonthLabel">Dec 2026</span>
+    </div>
+
+    <!-- Segmented Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabOverview" role="tab" aria-selected="true">Overview</button>
+      <button class="tab-btn" id="tabLog" role="tab" aria-selected="false">Log</button>
+    </div>
+
+    <!-- OVERVIEW VIEW -->
+    <main id="viewOverview">
+      <!-- Top Summary Card -->
+      <section class="card">
+        <div class="income-row">
+          <label class="income-label" for="incomeInput">Monthly Take-Home Pay</label>
+          <div class="currency-input-wrap">
+            <span class="currency-symbol">£</span>
+            <input type="number" inputmode="decimal" id="incomeInput" class="currency-input" min="0" step="10" />
+          </div>
+        </div>
+        <div class="summary-metrics">
+          <div>
+            <p class="card-label">Surplus / Deficit</p>
+            <p class="metric-value positive" id="surplusValue">£0</p>
+          </div>
+          <div>
+            <p class="card-label" style="text-align:right;">Savings Rate</p>
+            <p class="metric-sub positive" id="savingsRateValue">0.0%</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sinking Funds & Emergency Buffer -->
+      <h2 class="section-title">Sinking Funds &amp; Buffer</h2>
+      <div id="sinkingFundsContainer"></div>
+
+      <!-- Monthly Budget Breakdown -->
+      <h2 class="section-title">Monthly Budget Breakdown</h2>
+
+      <details class="budget-group" open>
+        <summary>
+          <span>All Monthly Bills &amp; Expenses</span>
+          <span class="summary-right">
+            <span id="essentialsTotal">£0</span>
+            <span class="chevron">▼</span>
+          </span>
+        </summary>
+        <div class="budget-list" id="essentialsContainer"></div>
+      </details>
+
+      <!-- Footer Action Bar -->
+      <div class="footer-actions">
+        <button class="btn-footer" id="exportBtn">Export JSON</button>
+        <button class="btn-footer" id="importBtn">Import JSON</button>
+        <button class="btn-footer danger" id="resetBtn">Reset</button>
+      </div>
+      <input type="file" id="importFileInput" accept="application/json" class="hidden" />
+    </main>
+
+    <!-- LOG VIEW -->
+    <main id="viewLog" class="hidden">
+      <section class="card log-header">
+        <div>
+          <p class="card-label">Spent This Month</p>
+          <div class="log-total" id="monthSpentTotal">£0.00</div>
+        </div>
+        <span class="month-badge" id="logEntryCount">0 entries</span>
+      </section>
+
+      <div class="log-list" id="logList"></div>
+      <button class="clear-log-btn hidden" id="clearMonthLogBtn">Clear current month log</button>
+    </main>
+  </div>
+
+  <!-- Floating + Log Button -->
+  <button class="fab" id="openSheetBtn" aria-label="Log an expense">+ Log</button>
+
+  <!-- Slide-Up Bottom Sheet -->
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="expenseSheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="sheetHeading">
+      <span>Log Expense</span>
+      <button class="btn-delete" id="closeSheetBtn" aria-label="Close">×</button>
+    </h2>
+
+    <div class="sheet-input-group">
+      <label class="sheet-label" for="expenseAmount">Amount (£)</label>
+      <div class="sheet-amount-wrap">
+        <span class="currency-symbol" style="font-size:1.35rem; margin-right:6px;">£</span>
+        <input type="number" inputmode="decimal" step="0.01" min="0" id="expenseAmount" class="sheet-amount-input" placeholder="0.00" />
+      </div>
+    </div>
+
+    <div class="sheet-input-group">
+      <span class="sheet-label">Category</span>
+      <div class="chip-grid" id="categoryChips"></div>
+    </div>
+
+    <div class="sheet-input-group">
+      <label class="sheet-label" for="expenseNote">Note (Optional)</label>
+      <input type="text" id="expenseNote" class="sheet-text-input" placeholder="e.g. Top-up shop, Coffee" maxlength="60" />
+    </div>
+
+    <div class="sheet-input-group">
+      <details>
+        <summary style="font-size:0.82rem; color:var(--text-secondary); cursor:pointer; padding:4px 0;">
+          Date: <span id="selectedDatePreview">Today</span> (tap to change)
+        </summary>
+        <input type="date" id="expenseDate" class="sheet-text-input" style="margin-top:8px;" />
+      </details>
+    </div>
+
+    <button class="btn-primary" id="saveExpenseBtn">Add Expense</button>
+  </div>
+
+  <!-- Custom Modal Dialog (replaces alert/confirm/prompt) -->
+  <div class="dialog-backdrop" id="dialogBackdrop">
+    <div class="dialog">
+      <h3 id="dialogTitle">Title</h3>
+      <p id="dialogMessage"></p>
+      <div id="dialogInputWrap" class="hidden">
+        <div class="currency-input-wrap" style="width:100%;">
+          <span class="currency-symbol">£</span>
+          <input type="number" inputmode="decimal" id="dialogInput" class="currency-input" style="width:100%; text-align:left;" />
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn-secondary" id="dialogCancelBtn">Cancel</button>
+        <button class="btn-primary" id="dialogConfirmBtn" style="margin-top:0;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "budgetTrackerV4";
+
+    const DEFAULT_STATE = {
+      income: 3150,
+      essentials: {
+        rent: 1650.00,
+        councilTax: 180.00,
+        octopus: 127.63,
+        water: 60.50,
+        virginMedia: 41.67,
+        shopping: 400.00,
+        petrol: 90.00,
+        carInsurance: 30.57,
+        dvla: 14.93,
+        dentist: 14.50,
+        axaInsurance: 10.00,
+        lebara: 5.00,
+        smarty: 10.00,
+        swimmingLessons: 40.21,
+        spond: 33.00,
+        spotify: 14.99,
+        netflix: 7.99
+      },
+      wants: {},
+      sinkingFunds: {
+        carTarget: 1200,
+        carSaved: 0,
+        carMonthly: 150,
+        oneOffTarget: 600,
+        oneOffSaved: 0,
+        emergencyTarget: 2000,
+        emergencySaved: 0
+      },
+      expenses: []
+    };
+
+    const CATEGORY_META = [
+      { key: "shopping", chip: "Shopping", label: "Shopping", group: "essentials" },
+      { key: "petrol", chip: "Petrol", label: "Petrol", group: "essentials" },
+      { key: "rent", chip: "Rent", label: "Rent", group: "essentials" },
+      { key: "councilTax", chip: "Council Tax", label: "Council Tax", group: "essentials" },
+      { key: "octopus", chip: "Octopus", label: "Octopus", group: "essentials" },
+      { key: "water", chip: "Water", label: "Water", group: "essentials" },
+      { key: "virginMedia", chip: "Virgin Media", label: "Virgin Media", group: "essentials" },
+      { key: "carInsurance", chip: "Car Ins.", label: "Car Insurance", group: "essentials" },
+      { key: "dvla", chip: "DVLA", label: "DVLA", group: "essentials" },
+      { key: "dentist", chip: "Dentist", label: "Dentist", group: "essentials" },
+      { key: "axaInsurance", chip: "AXA", label: "AXA Insurance", group: "essentials" },
+      { key: "lebara", chip: "Lebara", label: "Lebara", group: "essentials" },
+      { key: "smarty", chip: "Smarty", label: "Smarty", group: "essentials" },
+      { key: "swimmingLessons", chip: "Swimming", label: "Swimming Lessons", group: "essentials" },
+      { key: "spond", chip: "Spond", label: "Spond", group: "essentials" },
+      { key: "spotify", chip: "Spotify", label: "Spotify", group: "essentials" },
+      { key: "netflix", chip: "Netflix", label: "Netflix", group: "essentials" }
+    ];
+
+    const ESSENTIALS_ORDER = [
+      "rent",
+      "councilTax",
+      "octopus",
+      "water",
+      "virginMedia",
+      "shopping",
+      "petrol",
+      "carInsurance",
+      "dvla",
+      "dentist",
+      "axaInsurance",
+      "lebara",
+      "smarty",
+      "swimmingLessons",
+      "spond",
+      "spotify",
+      "netflix"
+    ];
+
+    let state = loadState();
+    let selectedCategory = "shopping";
+    let dialogCallback = null;
+
+    // Helpers
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthKey() {
+      return getTodayISO().slice(0, 7); // YYYY-MM
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [y, m] = monthKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, 1);
+      return dt.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+    }
+
+    function formatShortDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    }
+
+    function fmtGBP(num, decimals = 0) {
+      const abs = Math.abs(Number(num) || 0);
+      const formatted = abs.toLocaleString("en-GB", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return `${num < 0 ? "-" : ""}£${formatted}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          income: Number(parsed.income ?? DEFAULT_STATE.income),
+          essentials: { ...DEFAULT_STATE.essentials, ...(parsed.essentials || {}) },
+          wants: { ...DEFAULT_STATE.wants, ...(parsed.wants || {}) },
+          sinkingFunds: { ...DEFAULT_STATE.sinkingFunds, ...(parsed.sinkingFunds || {}) },
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Storage error");
+      }
+    }
+
+    function getCurrentMonthExpenses() {
+      const mk = getCurrentMonthKey();
+      return state.expenses
+        .filter((e) => typeof e.date === "string" && e.date.startsWith(mk))
+        .sort((a, b) => (b.date.localeCompare(a.date)) || (b.id - a.id));
+    }
+
+    function getSpentByCategory() {
+      const map = {};
+      for (const e of getCurrentMonthExpenses()) {
+        map[e.category] = (map[e.category] || 0) + Number(e.amount || 0);
+      }
+      return map;
+    }
+
+    function getTotals() {
+      const essTotal = Object.values(state.essentials).reduce((a, b) => a + (Number(b) || 0), 0);
+      const wantsTotal = Object.values(state.wants).reduce((a, b) => a + (Number(b) || 0), 0);
+      const totalExpenses = essTotal + wantsTotal;
+      const income = Number(state.income) || 0;
+      const surplus = income - totalExpenses;
+      const rate = income > 0 ? (surplus / income) * 100 : 0;
+      return { essTotal, wantsTotal, totalExpenses, income, surplus, rate };
+    }
+
+    // Dialog helper
+    function openDialog({ title, message, showInput = false, defaultValue = "", confirmText = "Confirm", isDanger = false, onConfirm }) {
+      document.getElementById("dialogTitle").textContent = title;
+      document.getElementById("dialogMessage").textContent = message;
+      const inputWrap = document.getElementById("dialogInputWrap");
+      const input = document.getElementById("dialogInput");
+      const confirmBtn = document.getElementById("dialogConfirmBtn");
+
+      if (showInput) {
+        inputWrap.classList.remove("hidden");
+        input.value = defaultValue;
+        setTimeout(() => input.focus(), 50);
+      } else {
+        inputWrap.classList.add("hidden");
+      }
+
+      confirmBtn.textContent = confirmText;
+      confirmBtn.style.background = isDanger ? "var(--red)" : "var(--green)";
+      confirmBtn.style.color = isDanger ? "#fff" : "#0e1a0f";
+
+      dialogCallback = () => {
+        const val = showInput ? Number(input.value) : true;
+        onConfirm(val);
+      };
+
+      document.getElementById("dialogBackdrop").classList.add("open");
+    }
+
+    function closeDialog() {
+      document.getElementById("dialogBackdrop").classList.remove("open");
+      dialogCallback = null;
+    }
+
+    document.getElementById("dialogCancelBtn").addEventListener("click", closeDialog);
+    document.getElementById("dialogConfirmBtn").addEventListener("click", () => {
+      if (dialogCallback) dialogCallback();
+      closeDialog();
+    });
+
+    // Renderers
+    function renderSummary() {
+      const { essTotal, surplus, rate } = getTotals();
+      const surplusEl = document.getElementById("surplusValue");
+      const rateEl = document.getElementById("savingsRateValue");
+
+      surplusEl.textContent = fmtGBP(surplus, 0);
+      surplusEl.className = `metric-value ${surplus >= 0 ? "positive" : "negative"}`;
+
+      rateEl.textContent = `${rate.toFixed(1)}%`;
+      rateEl.className = `metric-sub ${surplus >= 0 ? "positive" : "negative"}`;
+
+      document.getElementById("essentialsTotal").textContent = fmtGBP(essTotal, 0);
+    }
+
+    function renderSinkingFunds() {
+      const { surplus } = getTotals();
+      const sf = state.sinkingFunds;
+      const container = document.getElementById("sinkingFundsContainer");
+
+      const funds = [
+        {
+          id: "car",
+          title: "Car Maintenance Pot",
+          savedKey: "carSaved",
+          targetKey: "carTarget",
+          saved: Number(sf.carSaved) || 0,
+          target: Number(sf.carTarget) || 0,
+          monthly: Number(sf.carMonthly) || Number(state.essentials.petrol) || 0,
+          monthlyNote: `at ${fmtGBP(Number(sf.carMonthly) || 0)}/mo`
+        },
+        {
+          id: "oneOff",
+          title: "One-Off Bills Pot",
+          savedKey: "oneOffSaved",
+          targetKey: "oneOffTarget",
+          saved: Number(sf.oneOffSaved) || 0,
+          target: Number(sf.oneOffTarget) || 0,
+          monthly: 0,
+          monthlyNote: "from surplus"
+        },
+        {
+          id: "emergency",
+          title: "Emergency Buffer",
+          savedKey: "emergencySaved",
+          targetKey: "emergencyTarget",
+          saved: Number(sf.emergencySaved) || 0,
+          target: Number(sf.emergencyTarget) || 0,
+          monthly: Math.max(0, surplus),
+          monthlyNote: surplus > 0 ? `at ${fmtGBP(surplus)}/mo surplus` : "no surplus right now"
+        }
+      ];
+
+      container.innerHTML = funds.map((f) => {
+        const pct = f.target > 0 ? Math.min(100, (f.saved / f.target) * 100) : 0;
+        const remaining = Math.max(0, f.target - f.saved);
+        let etaText = "Goal reached 🎉";
+        if (remaining > 0) {
+          if (f.monthly > 0) {
+            const months = Math.ceil(remaining / f.monthly);
+            etaText = `~${months} mo to goal (${f.monthlyNote})`;
+          } else {
+            etaText = `Set a monthly contribution (${f.monthlyNote})`;
+          }
+        }
+
+        return `
+          <div class="fund-card">
+            <div class="fund-header">
+              <p class="fund-name">${f.title}</p>
+              <span class="fund-amounts"><strong>${fmtGBP(f.saved)}</strong> / ${fmtGBP(f.target)}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+            <div class="fund-footer">
+              <span class="fund-eta">${etaText}</span>
+              <div class="fund-actions">
+                <button class="btn-pill" data-action="edit-target" data-key="${f.targetKey}" data-title="${f.title}">Target</button>
+                <button class="btn-pill accent" data-action="add-fund" data-key="${f.savedKey}" data-title="${f.title}">+ £</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.key;
+          const title = btn.dataset.title;
+          if (btn.dataset.action === "add-fund") {
+            openDialog({
+              title: `Add to ${title}`,
+              message: "Enter the amount (£) you want to add to this pot:",
+              showInput: true,
+              defaultValue: "",
+              confirmText: "Add £",
+              onConfirm: (val) => {
+                if (isNaN(val) || val === 0) return;
+                state.sinkingFunds[key] = Math.max(0, (Number(state.sinkingFunds[key]) || 0) + val);
+                saveState();
+                renderAll();
+                showToast(`Updated ${title}`);
+              }
+            });
+          } else {
+            openDialog({
+              title: `Edit ${title} Target`,
+              message: "Set your goal amount (£):",
+              showInput: true,
+              defaultValue: state.sinkingFunds[key],
+              confirmText: "Save",
+              onConfirm: (val) => {
+                if (isNaN(val) || val < 0) return;
+                state.sinkingFunds[key] = val;
+                saveState();
+                renderAll();
+                showToast("Target updated");
+              }
+            });
+          }
+        });
+      });
+    }
+
+    function renderBudgetGroup(containerId, order, groupKey) {
+      const container = document.getElementById(containerId);
+      const spentMap = getSpentByCategory();
+
+      container.innerHTML = order.map((key) => {
+        const meta = CATEGORY_META.find((c) => c.key === key);
+        const budgeted = Number(state[groupKey][key]) || 0;
+        const spent = Number(spentMap[key]) || 0;
+        const left = budgeted - spent;
+        const isOver = left < 0;
+        const leftText = isOver
+          ? `${fmtGBP(Math.abs(left), spent % 1 ? 2 : 0)} over ${fmtGBP(budgeted)}`
+          : `${fmtGBP(left, spent % 1 ? 2 : 0)} left of ${fmtGBP(budgeted)}`;
+
+        return `
+          <div class="budget-row">
+            <div class="budget-info">
+              <p class="budget-label">${meta.label}</p>
+              <p class="budget-remaining ${isOver ? "over" : ""}">${leftText}</p>
+            </div>
+            <div class="budget-actions">
+              <div class="currency-input-wrap">
+                <span class="currency-symbol">£</span>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="10"
+                  class="currency-input"
+                  value="${budgeted}"
+                  data-group="${groupKey}"
+                  data-key="${key}"
+                />
+              </div>
+              <button
+                type="button"
+                class="btn-pay ${left <= 0 && budgeted > 0 ? "paid" : ""}"
+                data-action="mark-paid"
+                data-group="${groupKey}"
+                data-key="${key}"
+                ${left <= 0 && budgeted > 0 ? "disabled" : ""}
+              >${left <= 0 && budgeted > 0 ? "Paid ✓" : "Pay"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const g = e.target.dataset.group;
+          const k = e.target.dataset.key;
+          state[g][k] = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderSummary();
+          renderSinkingFunds();
+          // Update just this row's remaining indicator without losing focus
+          const row = e.target.closest(".budget-row");
+          const spent = Number(getSpentByCategory()[k]) || 0;
+          const budgeted = state[g][k];
+          const left = budgeted - spent;
+          const remEl = row.querySelector(".budget-remaining");
+          remEl.className = `budget-remaining ${left < 0 ? "over" : ""}`;
+          remEl.textContent = left < 0
+            ? `${fmtGBP(Math.abs(left), spent % 1 ? 2 : 0)} over ${fmtGBP(budgeted)}`
+            : `${fmtGBP(left, spent % 1 ? 2 : 0)} left of ${fmtGBP(budgeted)}`;
+          const payBtn = row.querySelector(".btn-pay");
+          if (payBtn) {
+            const isPaid = left <= 0 && budgeted > 0;
+            payBtn.classList.toggle("paid", isPaid);
+            payBtn.disabled = isPaid;
+            payBtn.textContent = isPaid ? "Paid ✓" : "Pay";
+          }
+        });
+      });
+
+      container.querySelectorAll("button[data-action='mark-paid']").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = btn.dataset.group;
+          const k = btn.dataset.key;
+          const meta = CATEGORY_META.find((c) => c.key === k);
+          const budgeted = Number(state[g][k]) || 0;
+          const spent = Number(getSpentByCategory()[k]) || 0;
+          const remaining = Math.round((budgeted - spent) * 100) / 100;
+          if (remaining <= 0) return;
+
+          state.expenses.push({
+            id: Date.now(),
+            date: getTodayISO(),
+            amount: remaining,
+            category: k,
+            note: "Marked as paid"
+          });
+          saveState();
+          renderAll();
+          showToast(`${meta ? meta.label : k} marked paid`);
+        });
+      });
+    }
+
+    function renderLog() {
+      const entries = getCurrentMonthExpenses();
+      const total = entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      document.getElementById("monthSpentTotal").textContent = fmtGBP(total, 2);
+      document.getElementById("logEntryCount").textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+
+      const listEl = document.getElementById("logList");
+      const clearBtn = document.getElementById("clearMonthLogBtn");
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No expenses logged for ${formatMonthLabel(getCurrentMonthKey())} yet.<br/>Tap <strong>+ Log</strong> to add your first entry.</div>`;
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      listEl.innerHTML = entries.map((e) => {
+        const meta = CATEGORY_META.find((c) => c.key === e.category);
+        const badge = meta ? meta.chip : e.category;
+        const noteHtml = e.note ? `<span class="log-note">${escapeHtml(e.note)}</span>` : "";
+        return `
+          <div class="log-row">
+            <div class="log-left">
+              <span class="log-date">${formatShortDate(e.date)}</span>
+              <span class="log-badge">${badge}</span>
+              ${noteHtml}
+            </div>
+            <div class="log-right">
+              <span class="log-amount">${fmtGBP(e.amount, 2)}</span>
+              <button class="btn-delete" data-id="${e.id}" aria-label="Delete entry">×</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-delete").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          state.expenses = state.expenses.filter((item) => item.id !== id);
+          saveState();
+          renderAll();
+          showToast("Entry removed");
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = CATEGORY_META.map((c) => `
+        <button type="button" class="chip ${c.key === selectedCategory ? "selected" : ""}" data-key="${c.key}">
+          ${c.chip}
+        </button>
+      `).join("");
+
+      wrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.dataset.key;
+          renderChips();
+        });
+      });
+    }
+
+    function renderAll() {
+      document.getElementById("currentMonthLabel").textContent = formatMonthLabel(getCurrentMonthKey());
+      document.getElementById("incomeInput").value = state.income;
+      renderSummary();
+      renderSinkingFunds();
+      renderBudgetGroup("essentialsContainer", ESSENTIALS_ORDER, "essentials");
+      renderLog();
+    }
+
+    // Tab switching
+    const tabOverview = document.getElementById("tabOverview");
+    const tabLog = document.getElementById("tabLog");
+    const viewOverview = document.getElementById("viewOverview");
+    const viewLog = document.getElementById("viewLog");
+
+    tabOverview.addEventListener("click", () => {
+      tabOverview.classList.add("active");
+      tabLog.classList.remove("active");
+      viewOverview.classList.remove("hidden");
+      viewLog.classList.add("hidden");
+    });
+
+    tabLog.addEventListener("click", () => {
+      tabLog.classList.add("active");
+      tabOverview.classList.remove("active");
+      viewLog.classList.remove("hidden");
+      viewOverview.classList.add("hidden");
+      renderLog();
+    });
+
+    // Income input
+    document.getElementById("incomeInput").addEventListener("input", (e) => {
+      state.income = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderSummary();
+      renderSinkingFunds();
+    });
+
+    // Bottom Sheet Logic
+    const sheet = document.getElementById("expenseSheet");
+    const backdrop = document.getElementById("sheetBackdrop");
+    const amountInput = document.getElementById("expenseAmount");
+    const noteInput = document.getElementById("expenseNote");
+    const dateInput = document.getElementById("expenseDate");
+    const datePreview = document.getElementById("selectedDatePreview");
+
+    function openSheet() {
+      const today = getTodayISO();
+      dateInput.value = today;
+      datePreview.textContent = "Today";
+      amountInput.value = "";
+      noteInput.value = "";
+      renderChips();
+      backdrop.classList.add("open");
+      sheet.classList.add("open");
+      setTimeout(() => amountInput.focus(), 180);
+    }
+
+    function closeSheet() {
+      backdrop.classList.remove("open");
+      sheet.classList.remove("open");
+      amountInput.blur();
+    }
+
+    dateInput.addEventListener("change", () => {
+      datePreview.textContent = dateInput.value === getTodayISO() ? "Today" : formatShortDate(dateInput.value);
+    });
+
+    document.getElementById("openSheetBtn").addEventListener("click", openSheet);
+    document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+    backdrop.addEventListener("click", closeSheet);
+
+    document.getElementById("saveExpenseBtn").addEventListener("click", () => {
+      const amount = Number(amountInput.value);
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Enter an amount greater than £0");
+        amountInput.focus();
+        return;
+      }
+      const entry = {
+        id: Date.now(),
+        date: dateInput.value || getTodayISO(),
+        amount: Math.round(amount * 100) / 100,
+        category: selectedCategory,
+        note: noteInput.value.trim()
+      };
+      state.expenses.push(entry);
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(`Logged ${fmtGBP(entry.amount, 2)}`);
+    });
+
+    // Clear Current Month Log
+    document.getElementById("clearMonthLogBtn").addEventListener("click", () => {
+      const mk = getCurrentMonthKey();
+      openDialog({
+        title: "Clear current month log?",
+        message: `This will remove all logged expenses for ${formatMonthLabel(mk)}. Your budget plan and sinking funds will stay intact.`,
+        confirmText: "Clear",
+        isDanger: true,
+        onConfirm: () => {
+          state.expenses = state.expenses.filter((e) => !e.date.startsWith(mk));
+          saveState();
+          renderAll();
+          showToast("Current month log cleared");
+        }
+      });
+    });
+
+    // Export JSON
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `budgetTrackerV1-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded");
+    });
+
+    // Import JSON
+    const importFileInput = document.getElementById("importFileInput");
+    document.getElementById("importBtn").addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid");
+          state = {
+            income: Number(parsed.income ?? DEFAULT_STATE.income),
+            essentials: { ...DEFAULT_STATE.essentials, ...(parsed.essentials || {}) },
+            wants: { ...DEFAULT_STATE.wants, ...(parsed.wants || {}) },
+            sinkingFunds: { ...DEFAULT_STATE.sinkingFunds, ...(parsed.sinkingFunds || {}) },
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          };
+          saveState();
+          renderAll();
+          showToast("Backup restored");
+        } catch (err) {
+          showToast("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    // Reset to Defaults
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      openDialog({
+        title: "Reset to defaults?",
+        message: "This will reset your income, budget lines, sinking funds, and logged expenses back to the starter defaults.",
+        confirmText: "Reset",
+        isDanger: true,
+        onConfirm: () => {
+          state = structuredClone(DEFAULT_STATE);
+          saveState();
+          renderAll();
+          showToast("Reset complete");
+        }
+      });
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
